@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Heatmap Dashboard</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 90vh; }
+    </style>
+</head>
+<body>
+    <h2>Atık Yoğunluk Haritası</h2>
+    <div id="map"></div>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+    <script>
+        var map = L.map('map').setView([40.9, 29.22], 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        fetch('/geojson')
+            .then(res => res.json())
+            .then(data => {
+                var heatData = [];
+                data.features.forEach(f => {
+                    var lat = f.geometry.coordinates[1];
+                    var lon = f.geometry.coordinates[0];
+                    heatData.push([lat, lon, 1]);
+                });
+                L.heatLayer(heatData, {radius: 25}).addTo(map);
+            });
+    </script>
+</body>
+</html>
